@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Roman · Fitness Park</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090D;--c1:#0F1118;--c2:#161B26;--c3:#1E2535;--c4:#252F42;
+  --bdr:rgba(255,255,255,0.055);--bdr2:rgba(255,255,255,0.1);
+  --red:#E8415A;--grn:#27C96A;--blu:#3B9EFF;--gld:#F0A500;--pur:#A259FF;
+  --txt:#EEF0F4;--dim:#5A6478;
+  --fd:'Barlow Condensed',sans-serif;--fb:'Plus Jakarta Sans',sans-serif;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--fb);color:var(--txt);-webkit-font-smoothing:antialiased}
+.root{height:100vh;max-width:430px;margin:0 auto;display:flex;flex-direction:column}
+.hdr{padding:12px 16px 9px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.htitle{font-family:var(--fd);font-size:19px;font-weight:900;letter-spacing:3px;line-height:1}
+.hdate{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
+.hstreak{font-family:var(--fd);font-size:22px;font-weight:800;color:var(--gld);line-height:1;text-align:right}
+.hslbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bdr);flex-shrink:0}
+.tab{padding:9px 2px 8px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border:none;background:none;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .18s;font-family:var(--fb)}
+.tab.on{color:var(--txt);border-bottom-color:var(--red)}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.page{padding:12px 12px 50px;display:flex;flex-direction:column;gap:9px}
+.banner{border-radius:14px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border:1px solid;position:relative;overflow:hidden}
+.bglow{position:absolute;top:-20px;right:-20px;width:110px;height:110px;border-radius:50%;filter:blur(40px);opacity:.28;pointer-events:none}
+.blabel{font-family:var(--fd);font-size:36px;font-weight:900;letter-spacing:4px;line-height:1}
+.bsub{font-size:11px;opacity:.58;margin-top:4px;font-weight:500}
+.btag{font-family:var(--fd);font-size:9px;font-weight:700;letter-spacing:1.5px;background:rgba(255,255,255,0.1);border-radius:5px;padding:3px 8px;margin-top:7px;display:inline-block}
+.rest{background:var(--c1);border:1px solid var(--bdr);border-radius:14px;padding:18px;text-align:center}
+.restT{font-family:var(--fd);font-size:24px;font-weight:800;letter-spacing:3px;color:var(--dim)}
+.restS{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
+.ring{position:relative;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ringp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.sec{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim);padding:2px 1px 0}
+.exc{background:var(--c1);border:1px solid var(--bdr);border-radius:13px;overflow:hidden;transition:border-color .2s}
+.exc.done{border-color:rgba(39,201,106,.28)}
+.exrow{display:flex;align-items:center;gap:9px;padding:11px 12px;cursor:pointer}
+.chk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--bdr2);background:none;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .18s;font-size:10px;color:#fff}
+.chk.on{background:var(--grn);border-color:var(--grn)}
+.exthumb{width:42px;height:42px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--c2)}
+.exthumbph{width:42px;height:42px;border-radius:9px;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.exinfo{flex:1;min-width:0}
+.exname{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exmachine{font-size:9px;color:var(--pur);margin-top:1px;font-weight:600;letter-spacing:.3px}
+.exmeta{font-size:10px;color:var(--dim);margin-top:2px}
+.exmeta b{color:var(--txt);font-weight:600}
+.badge{font-size:8px;color:var(--gld);font-weight:700;margin-top:2px;letter-spacing:.3px}
+.kgw{text-align:center;flex-shrink:0}
+.kgin{width:50px;padding:5px 3px;border-radius:7px;border:1px solid var(--bdr);background:var(--c2);color:var(--txt);font-size:11px;text-align:center;outline:none;font-family:var(--fb)}
+.kgin:focus{border-color:var(--red)}
+.kgl{font-size:9px;color:var(--dim);margin-top:1px}
+.arr{font-size:10px;color:var(--dim);transition:transform .2s;flex-shrink:0}
+.arr.op{transform:rotate(180deg)}
+.expanel{border-top:1px solid var(--bdr)}
+.exbig{width:100%;height:190px;object-fit:cover;display:block}
+.exbigph{width:100%;height:190px;background:var(--c2);display:flex;align-items:center;justify-content:center;font-size:48px}
+.extip{padding:11px 13px;background:var(--c2);font-size:12px;color:#7B8BAD;line-height:1.6}
+.exmachinebig{padding:6px 13px 9px;background:var(--c3);font-size:10px;color:var(--pur);font-weight:600;display:flex;align-items:center;gap:5px}
+.ntask{background:var(--c1);border:1px solid var(--bdr);border-radius:11px;padding:11px 12px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:border-color .2s,background .2s}
+.ntask.done{border-color:rgba(39,201,106,.28);background:rgba(39,201,106,.04)}
+.nico{font-size:18px;flex-shrink:0}
+.feels{display:flex;gap:5px}
+.feel{flex:1;border:1px solid var(--bdr);background:var(--c1);border-radius:10px;padding:7px 3px;cursor:pointer;text-align:center;transition:all .18s}
+.feel.on{border-color:var(--gld);background:rgba(240,165,0,.07)}
+.feele{font-size:18px;display:block}
+.feell{font-size:8px;color:var(--dim);margin-top:2px;display:block}
+.calgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.calbox{background:var(--c1);border:1px solid var(--bdr);border-radius:11px;padding:10px 4px;text-align:center}
+.calv{font-family:var(--fd);font-size:21px;font-weight:800;line-height:1}
+.call{font-size:9px;color:var(--dim);margin-top:3px;letter-spacing:.5px}
+.protcard{background:var(--c1);border:1px solid var(--bdr);border-radius:11px;padding:12px 13px}
+.protrow{display:flex;justify-content:space-between;margin-bottom:7px}
+.barbg{background:var(--c3);border-radius:999px;height:7px;overflow:hidden}
+.barfill{height:100%;border-radius:999px;transition:width .6s}
+.prothint{font-size:10px;color:var(--dim);margin-top:6px}
+.camcard{background:var(--c1);border:1px solid var(--bdr);border-radius:14px;padding:18px;text-align:center}
+.camtitle{font-family:var(--fd);font-size:18px;font-weight:800;letter-spacing:2px;margin-bottom:4px}
+.camsub{font-size:11px;color:var(--dim);margin-bottom:14px}
+.cambtn{display:inline-flex;align-items:center;gap:7px;padding:11px 20px;background:var(--gld);border:none;border-radius:10px;color:#000;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--fb)}
+.cambtn:disabled{opacity:.4;cursor:not-allowed}
+.prevcard{background:var(--c1);border:1px solid var(--bdr);border-radius:14px;overflow:hidden}
+.previmg{width:100%;max-height:210px;object-fit:cover;display:block}
+.prevbody{padding:12px}
+.analbtn{width:100%;padding:10px;border-radius:9px;border:none;background:var(--gld);color:#000;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--fb)}
+.thinking{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;color:var(--dim);font-size:12px}
+.dots{display:flex;gap:5px}
+.dots span{width:6px;height:6px;border-radius:50%;background:var(--gld);animation:dp 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dp{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+.resbox{background:var(--c2);border-radius:11px;padding:13px}
+.resdish{font-size:14px;font-weight:700;margin-bottom:9px}
+.resmacros{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.resm{background:var(--c3);border-radius:8px;padding:7px 3px;text-align:center}
+.resmv{font-family:var(--fd);font-size:17px;font-weight:800;line-height:1}
+.resml{font-size:9px;color:var(--dim);margin-top:2px}
+.resnote{font-size:11px;color:var(--dim);font-style:italic}
+.addbtn{width:100%;margin-top:10px;padding:10px;border-radius:9px;border:none;background:var(--grn);color:#000;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--fb)}
+.meals{display:flex;flex-direction:column;gap:6px}
+.meal{background:var(--c1);border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between}
+.mealn{font-size:12px;font-weight:600}
+.mealt{font-size:10px;color:var(--dim);margin-top:1px}
+.mealc{font-family:var(--fd);font-size:18px;font-weight:800;line-height:1}
+.mealcl{font-size:9px;color:var(--dim);text-align:right}
+.delbtn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;padding:2px 6px}
+.coachpage{display:flex;flex-direction:column;height:calc(100vh - 110px)}
+.coachbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 13px 6px;display:flex;flex-direction:column;gap:8px}
+.coachbody::-webkit-scrollbar{display:none}
+.cintro{background:var(--c1);border:1px solid var(--bdr);border-radius:13px;padding:13px;display:flex;gap:10px}
+.cav{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--pur));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.cname{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--pur)}
+.ctxt{font-size:12px;color:var(--dim);line-height:1.55;margin-top:3px}
+.qbs{display:flex;flex-wrap:wrap;gap:5px}
+.qb{padding:5px 10px;border-radius:999px;border:1px solid var(--bdr);background:var(--c1);color:var(--dim);font-size:10px;cursor:pointer;transition:all .18s;font-family:var(--fb);font-weight:500}
+.qb:hover{border-color:var(--pur);color:var(--txt)}
+.msgs{flex:1;display:flex;flex-direction:column;gap:7px;overflow-y:auto}
+.msgs::-webkit-scrollbar{display:none}
+.msg{max-width:88%;display:flex;flex-direction:column;gap:3px}
+.msg.u{align-self:flex-end;align-items:flex-end}
+.msg.a{align-self:flex-start;align-items:flex-start}
+.bub{padding:9px 13px;border-radius:15px;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.msg.u .bub{background:var(--red);color:#fff;border-bottom-right-radius:3px}
+.msg.a .bub{background:var(--c2);border:1px solid var(--bdr);border-bottom-left-radius:3px}
+.mt{font-size:9px;color:var(--dim);padding:0 3px}
+.coachinput{display:flex;gap:7px;padding:9px 13px 13px;border-top:1px solid var(--bdr);flex-shrink:0;background:var(--bg)}
+.cin{flex:1;background:var(--c1);border:1px solid var(--bdr);border-radius:11px;padding:9px 12px;color:var(--txt);font-size:13px;font-family:var(--fb);outline:none;resize:none;max-height:85px;line-height:1.45}
+.cin:focus{border-color:var(--pur)}
+.sbtn{width:38px;height:38px;border-radius:10px;border:none;background:var(--pur);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;align-self:flex-end;transition:opacity .18s}
+.sbtn:disabled{opacity:.35;cursor:not-allowed}
+.wcard{background:var(--c1);border:1px solid var(--bdr);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:9px}
+.wcard.today{border-color:rgba(232,65,90,.35);background:rgba(232,65,90,.05)}
+.wico{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.tbdg{font-size:8px;background:var(--red);border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:middle;font-weight:700}
+.rule{background:var(--c1);border:1px solid var(--bdr);border-radius:12px;padding:11px 13px;display:flex;gap:9px;align-items:center}
+.ioscard{background:linear-gradient(135deg,rgba(162,89,255,.12),rgba(59,158,255,.08));border:1px solid rgba(162,89,255,.25);border-radius:13px;padding:15px}
+.iostitle{font-family:var(--fd);font-size:15px;font-weight:800;letter-spacing:2px;margin-bottom:10px;color:var(--pur)}
+.iosstep{display:flex;gap:9px;align-items:flex-start;margin-bottom:8px}
+.iosnum{width:20px;height:20px;border-radius:50%;background:var(--pur);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.iostxt{font-size:12px;color:#7B8BAD;line-height:1.5;padding-top:1px}
+.iostxt b{color:var(--txt)}
+.tgchip{display:inline-flex;align-items:center;gap:5px;background:rgba(162,89,255,.1);border:1px solid rgba(162,89,255,.25);border-radius:6px;padding:3px 9px;font-size:9px;font-weight:700;color:var(--pur);letter-spacing:.5px}
+#tab-today, #tab-cal, #tab-coach, #tab-week { display:none }
+#tab-today.active, #tab-cal.active, #tab-coach.active, #tab-week.active { display:flex; flex:1; flex-direction:column; overflow:hidden }
+
+/* API KEY OVERLAY */
+#api-overlay{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:24px}
+#api-overlay.hidden{display:none}
+.apibox{background:var(--c1);border:1px solid var(--bdr);border-radius:18px;padding:28px 22px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}
+.apititle{font-family:var(--fd);font-size:22px;font-weight:900;letter-spacing:3px;color:var(--txt)}
+.apisub{font-size:12px;color:var(--dim);line-height:1.6}
+.apisub a{color:var(--pur);text-decoration:none}
+.apiinp{background:var(--c2);border:1px solid var(--bdr2);border-radius:10px;padding:11px 13px;color:var(--txt);font-size:13px;font-family:var(--fb);outline:none;width:100%;letter-spacing:.5px}
+.apiinp:focus{border-color:var(--pur)}
+.apibtn{padding:12px;border-radius:10px;border:none;background:var(--pur);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:opacity .18s}
+.apibtn:disabled{opacity:.35;cursor:not-allowed}
+.apierr{font-size:11px;color:var(--red);display:none}
+.apikey-chip{display:flex;align-items:center;justify-content:space-between;background:var(--c2);border:1px solid var(--bdr);border-radius:8px;padding:7px 11px;font-size:11px;color:var(--dim);cursor:pointer}
+.apikey-chip span{color:var(--grn);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- API KEY OVERLAY -->
+<div id="api-overlay">
+  <div class="apibox">
+    <div class="apititle">🔑 CLÉ API</div>
+    <div class="apisub">
+      Pour activer le Coach IA et l'analyse de repas, entre ta clé API Groq — <b>gratuite</b>.<br/><br/>
+      1. Crée un compte sur <a href="https://console.groq.com" target="_blank">console.groq.com</a><br/>
+      2. Va dans <b>API Keys</b> → <b>Create API Key</b><br/>
+      3. Copie la clé (commence par <b>gsk_</b>)<br/><br/>
+      Elle sera sauvegardée uniquement sur cet appareil.
+    </div>
+    <input class="apiinp" id="api-inp" type="password" placeholder="gsk_…" oninput="document.getElementById('api-save-btn').disabled=!this.value.trim()"/>
+    <div class="apierr" id="api-err">Clé invalide — elle doit commencer par gsk_</div>
+    <button class="apibtn" id="api-save-btn" disabled onclick="saveApiKey()">Enregistrer →</button>
+  </div>
+</div>
+
+<div class="root">
+  <!-- HEADER -->
+  <div class="hdr">
+    <div>
+      <div class="htitle">ROMAN · FITNESS PARK</div>
+      <div class="hdate" id="hdate">— · — · <span style="color:var(--pur)">Technogym</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+      <div class="hstreak">🔥 3</div>
+      <div class="hslbl">jours actifs</div>
+      <div class="apikey-chip" onclick="resetApiKey()" title="Changer la clé API">
+        <span id="key-status">⚙️ Clé API</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="switchTab('today')">💪 Séance</button>
+    <button class="tab" onclick="switchTab('cal')">📸 Calories</button>
+    <button class="tab" onclick="switchTab('coach')">🤖 Coach</button>
+    <button class="tab" onclick="switchTab('week')">📅 Semaine</button>
+  </div>
+
+  <!-- TAB: SÉANCE -->
+  <div id="tab-today" class="active">
+    <div class="scroll"><div class="page" id="today-page"></div></div>
+  </div>
+
+  <!-- TAB: CALORIES -->
+  <div id="tab-cal">
+    <div class="scroll"><div class="page" id="cal-page">
+      <div class="calgrid">
+        <div class="calbox"><div class="calv" id="tot-cal" style="color:#F0A500">0</div><div class="call">KCAL</div></div>
+        <div class="calbox"><div class="calv" id="tot-prot" style="color:#E8415A">0g</div><div class="call">PROT.</div></div>
+        <div class="calbox"><div class="calv" id="tot-carbs" style="color:#27C96A">0g</div><div class="call">GLUC.</div></div>
+        <div class="calbox"><div class="calv" id="tot-fat" style="color:#3B9EFF">0g</div><div class="call">LIP.</div></div>
+      </div>
+      <div class="protcard">
+        <div class="protrow">
+          <span style="font-size:12px;font-weight:600">🥩 Objectif protéines</span>
+          <span style="font-size:12px;color:var(--dim)" id="prot-label">0 / 135g</span>
+        </div>
+        <div class="barbg"><div class="barfill" id="prot-bar" style="width:0%;background:#E8415A"></div></div>
+        <div class="prothint" id="prot-hint">135g encore aujourd'hui</div>
+      </div>
+      <div class="camcard">
+        <div class="camtitle">📸 SCANNER UN REPAS</div>
+        <div class="camsub">Photo → IA analyse les calories instantanément</div>
+        <input type="file" id="file-input" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)"/>
+        <button class="cambtn" id="cam-btn" onclick="document.getElementById('file-input').click()">📷 Photo / Galerie</button>
+      </div>
+      <div id="prev-section" style="display:none">
+        <div class="prevcard">
+          <img class="previmg" id="prev-img" src="" alt="repas"/>
+          <div class="prevbody" id="prev-body"></div>
+        </div>
+      </div>
+      <div id="meals-section" style="display:none">
+        <div class="sec">Repas du jour</div>
+        <div class="meals" id="meals-list"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- TAB: COACH -->
+  <div id="tab-coach">
+    <div class="coachpage">
+      <div class="coachbody" id="coach-body">
+        <div id="coach-intro">
+          <div class="cintro">
+            <div class="cav">🏋️</div>
+            <div>
+              <div class="cname">Coach IA · Technogym</div>
+              <div class="ctxt">Salut Roman ! Je connais ton programme sur les machines Technogym Pure Strength de Fitness Park. Dis-moi comment tu te sens ou pose tes questions 💪</div>
+            </div>
+          </div>
+          <div class="qbs" id="quick-prompts"></div>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div id="coach-end"></div>
+      </div>
+      <div class="coachinput">
+        <textarea class="cin" id="coach-inp" rows="1" placeholder="Ressenti, technique, charges..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCoach();}"></textarea>
+        <button class="sbtn" id="send-btn" onclick="sendCoach()" disabled>↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SEMAINE -->
+  <div id="tab-week">
+    <div class="scroll"><div class="page" id="week-page"></div></div>
+  </div>
+</div>
+
+<script>
+// ── API KEY (GROQ) ────────────────────────────────────────────────
+function getApiKey(){ return localStorage.getItem("groq_api_key")||""; }
+function saveApiKey(){
+  const v=document.getElementById("api-inp").value.trim();
+  if(!v.startsWith("gsk_")){
+    document.getElementById("api-err").style.display="block";return;
+  }
+  localStorage.setItem("groq_api_key",v);
+  document.getElementById("api-overlay").classList.add("hidden");
+  updateKeyChip();
+}
+function resetApiKey(){
+  if(confirm("Changer la clé API ?")){ localStorage.removeItem("groq_api_key"); showApiOverlay(); }
+}
+function showApiOverlay(){
+  document.getElementById("api-overlay").classList.remove("hidden");
+  document.getElementById("api-inp").value="";
+  document.getElementById("api-err").style.display="none";
+  document.getElementById("api-save-btn").disabled=true;
+}
+function updateKeyChip(){
+  const k=getApiKey();
+  const el=document.getElementById("key-status");
+  if(el) el.innerHTML=k?`<span>✓ IA activée</span>`:` ⚙️ Clé API`;
+}
+function groqHeaders(){
+  return {"Content-Type":"application/json","Authorization":"Bearer "+getApiKey()};
+}
+
+// ── DATA ──────────────────────────────────────────────────────────
+const SESSIONS = {
+  A: {
+    label:"PUSH", emoji:"🔴", color:"#E8415A", bg:"rgba(232,65,90,0.09)",
+    subtitle:"Pectoraux · Épaules · Triceps", day:"Lundi",
+    exercises:[
+      {id:"wa",name:"Technogym Bike — Échauffement",machine:"Vélo ARTIS® Bike / Skillbike",sets:"—",reps:"8 min",kg:false,img:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&fit=crop",tip:null,badge:null},
+      {id:"cp",name:"Pure Chest Press",machine:"Technogym Pure Strength Chest Press",sets:"3",reps:"10",kg:true,img:"https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&fit=crop",tip:"Règle le siège pour que les poignées soient au niveau de la poitrine. Bras indépendants — pousse les deux simultanément. Expire en poussant, inspire en revenant. La trajectoire converge naturellement vers le centre.",badge:"⭐ Machine signature"},
+      {id:"ic",name:"Pure Incline Chest Press",machine:"Technogym Pure Strength Incline Chest Press",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=700&fit=crop",tip:"Siège incliné — cible le haut des pectoraux. Même principe que le Chest Press mais les bras partent de plus bas. Excellent pour donner du volume et du galbe au haut du buste.",badge:null},
+      {id:"sp",name:"Pure Shoulder Press",machine:"Technogym Pure Strength Shoulder Press",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=700&fit=crop",tip:"Règle le siège pour que les coudes soient à 90° au départ. Pousse verticalement au-dessus de la tête. Bras indépendants — tu peux travailler un côté à la fois si besoin. Ne verrouille pas les coudes en haut.",badge:null},
+      {id:"el",name:"Élévations Latérales — Haltères",machine:"Haltères Technogym (rack libre)",sets:"3",reps:"15",kg:true,img:"https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=700&fit=crop",tip:"Lever les bras sur les côtés jusqu'à l'horizontale. Coudes légèrement fléchis. Ne pas hausser les épaules. Descendre lentement et contrôlé. Prendre léger (4-8 kg au départ).",badge:null},
+      {id:"sd",name:"Pure Seated Dip",machine:"Technogym Pure Strength Seated Dip",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1601422407692-ec4eeec1d9b3?w=700&fit=crop",tip:"Machine guidée pour les triceps — règle les poignées à hauteur d'épaule. Pousse vers le bas jusqu'à extension complète. Remonte lentement. Parfait pour isoler les triceps en toute sécurité.",badge:null},
+      {id:"ta",name:"ARTIS® Run — Tapis Incliné",machine:"Technogym ARTIS® Run (tapis cardio)",sets:"—",reps:"20 min",kg:false,img:"https://images.unsplash.com/photo-1518611012118-696072aa579a?w=700&fit=crop",tip:"Règle l'inclinaison à 12-15%, vitesse 5,5 km/h. Marcher suffit — pas besoin de courir. Le tapis ARTIS connecté peut tracker ta session. Brûle les graisses sans épuiser les muscles.",badge:"Cardio finisher"},
+    ]
+  },
+  B: {
+    label:"PULL", emoji:"🟢", color:"#27C96A", bg:"rgba(39,201,106,0.09)",
+    subtitle:"Dos · Biceps", day:"Mercredi",
+    exercises:[
+      {id:"wb",name:"Technogym Rower — Échauffement",machine:"Technogym SKILLROW™ ou Bike",sets:"—",reps:"8 min",kg:false,img:"https://images.unsplash.com/photo-1534367610401-9f5ed68180aa?w=700&fit=crop",tip:null,badge:null},
+      {id:"pd",name:"Pure Pulldown",machine:"Technogym Pure Strength Pulldown",sets:"3",reps:"10",kg:true,img:"https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=700&fit=crop",tip:"Bras indépendants — plan de mouvement légèrement en avant des épaules pour un trajet naturel. Tirer vers le haut de la poitrine, coudes vers le bas et les côtés. Squeeze le dos 1 sec en bas. Contrôler la remontée.",badge:"⭐ Machine signature"},
+      {id:"lr",name:"Pure Low Row",machine:"Technogym Pure Strength Low Row",sets:"3",reps:"10",kg:true,img:"https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&fit=crop",tip:"Assis, pieds sur les appuis. Tirer les poignées vers la taille en serrant les omoplates ensemble. Bras indépendants — possibilité de travailler un côté. Tenir 1 sec en fin de mouvement. Ne pas se pencher en arrière.",badge:null},
+      {id:"ro",name:"Pure Row",machine:"Technogym Pure Strength Row",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1534367610401-9f5ed68180aa?w=700&fit=crop",tip:"Poitrine contre l'appui. Tirer les poignées vers toi en arc de mouvement naturel. Idéal pour isoler les rhomboïdes et le milieu du dos sans solliciter les lombaires. Contrôle total de la descente.",badge:null},
+      {id:"po",name:"Pull-Over — Câble Haute Poulie",machine:"Technogym Pure Strength Cable Station",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&fit=crop",tip:"Poulie haute, barre droite ou corde. Debout ou à genoux. Tirer la barre de au-dessus de la tête vers les cuisses en gardant les bras semi-tendus. Excellent pour étirer et contracter le grand dorsal.",badge:null},
+      {id:"cb",name:"Curl Biceps — Barre / Haltères",machine:"Haltères ou barre Technogym (rack libre)",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=700&fit=crop",tip:"Coudes collés au corps. Monter en expirant. Descendre sur 3 secondes — la descente lente = 50% du travail. Variante : curl au câble bas pour une tension constante tout au long du mouvement.",badge:null},
+      {id:"cm",name:"Curl Marteau — Haltères",machine:"Haltères Technogym (rack libre)",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=700&fit=crop",tip:"Prise neutre (pouces vers le haut). Même mouvement que le curl classique. Cible le brachial et l'avant-bras en plus du biceps. Excellent pour l'épaisseur globale du bras.",badge:null},
+      {id:"tb",name:"ARTIS® Run — Tapis Incliné",machine:"Technogym ARTIS® Run",sets:"—",reps:"20 min",kg:false,img:"https://images.unsplash.com/photo-1518611012118-696072aa579a?w=700&fit=crop",tip:"12-15% d'inclinaison, 5,5 km/h. Le meilleur finisher pour brûler les graisses sans perdre du muscle.",badge:"Cardio finisher"},
+    ]
+  },
+  C: {
+    label:"LEGS", emoji:"🔵", color:"#3B9EFF", bg:"rgba(59,158,255,0.09)",
+    subtitle:"Jambes · Fessiers · Core", day:"Samedi",
+    exercises:[
+      {id:"wc",name:"Technogym Bike — Échauffement",machine:"Technogym ARTIS® Bike",sets:"—",reps:"8 min",kg:false,img:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&fit=crop",tip:null,badge:null},
+      {id:"lp",name:"Pure Leg Press",machine:"Technogym Pure Strength Leg Press",sets:"3",reps:"10",kg:true,img:"https://images.unsplash.com/photo-1566241142559-40a9552add3e?w=700&fit=crop",tip:"Pieds à la largeur des hanches sur la plateforme. Descendre jusqu'à 90° de flexion du genou. Ne pas verrouiller les genoux en haut. Pousser sur les talons pour solliciter plus les fessiers. Machine guidée — très sécurisée.",badge:"⭐ Machine signature"},
+      {id:"lc",name:"Pure Leg Curl",machine:"Technogym Pure Strength Leg Curl",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=700&fit=crop",tip:"Allongé face vers le bas. Ramener les talons vers les fesses. Cibler les ischio-jambiers sans mouvement de hanche. Descendre lentement sur 3 secondes — phase excentrique cruciale.",badge:null},
+      {id:"le",name:"Pure Leg Extension",machine:"Technogym Pure Strength Leg Extension",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&fit=crop",tip:"Assis, dos calé contre le dossier. Étendre les jambes jusqu'à extension complète. Tenir 1 sec en haut. Descendre lentement. Cible les quadriceps en isolation parfaite.",badge:null},
+      {id:"ht",name:"Pure Hip Thrust",machine:"Technogym Pure HipThrust™",sets:"3",reps:"12",kg:true,img:"https://images.unsplash.com/photo-1571019614049-0d2a27f6b35e?w=700&fit=crop",tip:"Machine exclusive Fitness Park ! Grande plateforme antidérapante multipositions. Pousser les hanches vers le haut en contractant fort les fessiers. Tenir 1 sec en haut. Descendre contrôlé. Le meilleur exercice pour les fessiers.",badge:"🏆 Exclusif Fitness Park"},
+      {id:"gn",name:"Gainage Planche",machine:"Zone core / tapis",sets:"3",reps:"45 sec",kg:false,img:"https://images.unsplash.com/photo-1517963879433-6ad2a56fcd82?w=700&fit=crop",tip:"Corps droit de la tête aux talons. Fessiers contractés. Respiration régulière. Ne jamais laisser les hanches descendre. Regard vers le sol.",badge:null},
+      {id:"rj",name:"Relevés de Jambes — Barre de Traction",machine:"Barre de traction / Espalier",sets:"3",reps:"12",kg:false,img:"https://images.unsplash.com/photo-1517963879433-6ad2a56fcd82?w=700&fit=crop",tip:"Suspendu à la barre. Monter les genoux vers la poitrine sans balancer. Contracter les abdos. Descendre lentement.",badge:null},
+      {id:"tc",name:"ARTIS® Run — Tapis Incliné",machine:"Technogym ARTIS® Run",sets:"—",reps:"20 min",kg:false,img:"https://images.unsplash.com/photo-1518611012118-696072aa579a?w=700&fit=crop",tip:"12-15% d'inclinaison, 5,5 km/h. Finisher parfait après les jambes.",badge:"Cardio finisher"},
+    ]
+  }
+};
+
+const DOW_SESSION = {1:"A",3:"B",6:"C"};
+const WEEK = [{day:"Lun",sk:"A"},{day:"Mar",sk:null},{day:"Mer",sk:"B"},{day:"Jeu",sk:null},{day:"Ven",sk:null},{day:"Sam",sk:"C"},{day:"Dim",sk:null}];
+const NUTRI = [
+  {id:"n1",icon:"🥤",label:"Shaker Whey matin (30g)",sub:"+ créatine 5g"},
+  {id:"n2",icon:"🏫",label:"Repas cantine",sub:"Protéines + féculents"},
+  {id:"n3",icon:"💧",label:"Eau 2,5L minimum",sub:"3L les jours de séance"},
+  {id:"n4",icon:"🥤",label:"Shaker post-séance (30g)",sub:"Dans les 30 min après"},
+];
+const MONTHS=["jan","fév","mar","avr","mai","jun","jul","aoû","sep","oct","nov","déc"];
+const FLS=["😴","😕","😊","🔥","💪"],FLL=["Épuisé","Bof","Bien","Super","Au max"];
+const COACH_SYS=`Tu es coach sportif pour Roman, lycéen en classe préparatoire.
+Objectif : corps athlétique type nageur. Ancien tennisman. Restauration scolaire + 2 shakers whey + créatine 5g/jour.
+Programme 3j/semaine sur machines Technogym Pure Strength de Fitness Park :
+- PUSH lundi : Pure Chest Press, Pure Incline Chest Press, Pure Shoulder Press, Élévations lat., Pure Seated Dip, Tapis ARTIS
+- PULL mercredi : Pure Pulldown, Pure Low Row, Pure Row, Pull-Over câble, Curl biceps, Curl marteau, Tapis ARTIS
+- LEGS samedi : Pure Leg Press, Pure Leg Curl, Pure Leg Extension, Pure HipThrust, Gainage, Relevés de jambes, Tapis ARTIS
+Réponds en français, concis (3-4 paragraphes), direct et motivant. Utilise les charges pour personnaliser.`;
+
+// ── STATE ─────────────────────────────────────────────────────────
+const now = new Date();
+const dow = now.getDay();
+const dayNames = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const dayName = dayNames[dow];
+const dateLabel = `${now.getDate()} ${MONTHS[now.getMonth()]}`;
+const dateStr = now.toISOString().slice(0,10);
+const sessionKey = DOW_SESSION[dow] || null;
+const todaySess = sessionKey ? SESSIONS[sessionKey] : null;
+
+let checked = {}, weights = {}, nutriDone = {}, feeling = null;
+let meals = [], coachMsgs = [], coachLoading = false;
+let calPreview = null, calB64 = null, calMtype = "image/jpeg", calResult = null;
+
+// ── STORAGE ───────────────────────────────────────────────────────
+function lsGet(k){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}}
+function lsSet(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+function loadState(){
+  const d=lsGet(`day:${dateStr}`);
+  if(d){checked=d.checked||{};weights=d.weights||{};nutriDone=d.nutriDone||{};feeling=d.feeling||null;}
+  const c=lsGet(`cal:${dateStr}`);if(c)meals=c;
+  const ch=lsGet(`chat:${dateStr}`);if(ch)coachMsgs=ch;
+}
+function saveDay(){lsSet(`day:${dateStr}`,{checked,weights,nutriDone,feeling});}
+function saveCal(){lsSet(`cal:${dateStr}`,meals);}
+function saveChat(){lsSet(`chat:${dateStr}`,coachMsgs);}
+
+// ── RING SVG ──────────────────────────────────────────────────────
+function ringHTML(pct,color,size=54){
+  const r=size/2-5,circ=2*Math.PI*r,dash=(pct/100)*circ;
+  return `<div class="ring" style="width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#1E2535" stroke-width="4.5"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${dash} ${circ}"/>
+    </svg>
+    <div class="ringp">${pct}%</div>
+  </div>`;
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────────
+function calcPct(){
+  const doneEx=Object.values(checked).filter(Boolean).length;
+  const doneNu=Object.values(nutriDone).filter(Boolean).length;
+  const total=(todaySess?.exercises?.length||0)+NUTRI.length;
+  return total?Math.round(((doneEx+doneNu)/total)*100):0;
+}
+
+// ── EXERCISE CARD ─────────────────────────────────────────────────
+function renderExCard(ex){
+  const done=!!checked[ex.id];
+  const w=weights[ex.id]||"";
+  return `<div class="exc${done?" done":""}" id="exc-${ex.id}">
+    <div class="exrow" onclick="toggleExPanel('${ex.id}')">
+      <button class="chk${done?" on":""}" onclick="toggleCheck(event,'${ex.id}')">${done?"✓":""}</button>
+      <img class="exthumb" src="${ex.img}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+      <div class="exthumbph" style="display:none">🏋️</div>
+      <div class="exinfo">
+        <div class="exname" style="text-decoration:${done?"line-through":"none"};opacity:${done?.42:1}">${ex.name}</div>
+        <div class="exmachine">🔧 ${ex.machine}</div>
+        ${ex.sets!=="—"?`<div class="exmeta"><b>${ex.sets}</b> séries · <b>${ex.reps}</b> reps</div>`:`<div class="exmeta">${ex.reps}</div>`}
+        ${ex.badge?`<div class="badge">${ex.badge}</div>`:""}
+      </div>
+      ${ex.kg?`<div class="kgw" onclick="event.stopPropagation()"><input class="kgin" type="number" inputmode="decimal" placeholder="—" value="${w}" oninput="setWeight('${ex.id}',this.value)"/><div class="kgl">kg</div></div>`:""}
+      ${ex.tip?`<span class="arr" id="arr-${ex.id}">▾</span>`:""}
+    </div>
+    ${ex.tip?`<div class="expanel" id="panel-${ex.id}" style="display:none;border-top:1px solid var(--bdr)">
+      <img class="exbig" src="${ex.img}" alt="${ex.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="exbigph" style="display:none">🏋️</div>
+      <div class="exmachinebig"><span>🔧</span><span>${ex.machine}</span></div>
+      <div class="extip">${ex.tip}</div>
+    </div>`:""}
+  </div>`;
+}
+
+function toggleCheck(e,id){
+  e.stopPropagation();
+  checked[id]=!checked[id];
+  saveDay();
+  renderToday();
+}
+function toggleExPanel(id){
+  const p=document.getElementById(`panel-${id}`);
+  const a=document.getElementById(`arr-${id}`);
+  if(!p)return;
+  const open=p.style.display==="none";
+  p.style.display=open?"block":"none";
+  if(a)a.classList.toggle("op",open);
+}
+function setWeight(id,v){
+  weights[id]=v;
+  saveDay();
+}
+
+// ── TODAY ─────────────────────────────────────────────────────────
+function renderToday(){
+  const pct=calcPct();
+  const pg=document.getElementById("today-page");
+  let html="";
+  if(todaySess){
+    html+=`<div class="banner" style="background:${todaySess.bg};border-color:${todaySess.color}3A;color:${todaySess.color}">
+      <div class="bglow" style="background:${todaySess.color}"></div>
+      <div>
+        <div class="blabel">${todaySess.label}</div>
+        <div class="bsub">${todaySess.subtitle}</div>
+        <div class="btag">🔧 Technogym Pure Strength · ${todaySess.day}</div>
+      </div>
+      ${ringHTML(pct,todaySess.color)}
+    </div>`;
+  } else {
+    html+=`<div class="rest">
+      <div class="restT">REPOS</div>
+      <div class="restS">Récupération · Marche 30 min<br/>Scanner tes repas · Bien dormir</div>
+      <div style="display:flex;justify-content:center;margin-top:14px">${ringHTML(pct,"var(--gld)")}</div>
+    </div>`;
+  }
+  if(todaySess){
+    html+=`<div class="sec">Machines Technogym — appuie pour voir la photo + technique</div>`;
+    html+=todaySess.exercises.map(renderExCard).join("");
+    html+=`<div class="sec">Ressenti de la séance</div>
+    <div class="feels">
+      ${FLS.map((f,i)=>`<button class="feel${feeling===f?" on":""}" onclick="setFeeling('${f}')"><span class="feele">${f}</span><span class="feell">${FLL[i]}</span></button>`).join("")}
+    </div>`;
+  }
+  html+=`<div class="sec">Nutrition du jour</div>`;
+  html+=NUTRI.map(t=>`<div class="ntask${nutriDone[t.id]?" done":""}" onclick="toggleNutri('${t.id}')">
+    <button class="chk${nutriDone[t.id]?" on":""}" style="pointer-events:none">${nutriDone[t.id]?"✓":""}</button>
+    <div class="nico">${t.icon}</div>
+    <div>
+      <div style="font-size:13px;font-weight:600;text-decoration:${nutriDone[t.id]?"line-through":"none"};opacity:${nutriDone[t.id]?.4:1}">${t.label}</div>
+      <div style="font-size:10px;color:var(--dim);margin-top:2px">${t.sub}</div>
+    </div>
+  </div>`).join("");
+  pg.innerHTML=html;
+}
+
+function setFeeling(f){
+  feeling=(feeling===f)?null:f;
+  saveDay();
+  renderToday();
+}
+function toggleNutri(id){
+  nutriDone[id]=!nutriDone[id];
+  saveDay();
+  renderToday();
+}
+
+// ── CALORIES ──────────────────────────────────────────────────────
+function updateCalTotals(){
+  const tot=meals.reduce((a,m)=>({cal:a.cal+(m.calories||0),prot:a.prot+(m.protein||0),carbs:a.carbs+(m.carbs||0),fat:a.fat+(m.fat||0)}),{cal:0,prot:0,carbs:0,fat:0});
+  document.getElementById("tot-cal").textContent=tot.cal;
+  document.getElementById("tot-prot").textContent=tot.prot+"g";
+  document.getElementById("tot-carbs").textContent=tot.carbs+"g";
+  document.getElementById("tot-fat").textContent=tot.fat+"g";
+  const pp=Math.min(100,Math.round((tot.prot/135)*100));
+  document.getElementById("prot-label").textContent=`${tot.prot} / 135g`;
+  document.getElementById("prot-label").style.color=pp>=100?"#27C96A":"var(--dim)";
+  document.getElementById("prot-bar").style.width=pp+"%";
+  document.getElementById("prot-bar").style.background=pp>=100?"#27C96A":"#E8415A";
+  document.getElementById("prot-hint").textContent=pp>=100?"✅ Objectif atteint !":`${135-tot.prot}g encore aujourd'hui`;
+  renderMealsList();
+}
+
+function renderMealsList(){
+  const sec=document.getElementById("meals-section");
+  const list=document.getElementById("meals-list");
+  if(meals.length===0){sec.style.display="none";return;}
+  sec.style.display="block";
+  list.innerHTML=meals.map(m=>`<div class="meal">
+    <div><div class="mealn">${m.dish}</div><div class="mealt">${m.time} · ${m.protein}g prot · ${m.carbs}g gluc</div></div>
+    <div style="display:flex;align-items:center;gap:5px">
+      <div><div class="mealc" style="color:var(--gld)">${m.calories}</div><div class="mealcl">kcal</div></div>
+      <button class="delbtn" onclick="delMeal(${m.id})">✕</button>
+    </div>
+  </div>`).join("");
+}
+
+function delMeal(id){meals=meals.filter(m=>m.id!==id);saveCal();updateCalTotals();}
+
+function handleFile(e){
+  const f=e.target.files[0];if(!f)return;
+  calMtype=f.type||"image/jpeg";
+  const rdr=new FileReader();
+  rdr.onload=ev=>{
+    calPreview=ev.target.result;
+    calB64=ev.target.result.split(",")[1];
+    calResult=null;
+    document.getElementById("prev-img").src=calPreview;
+    document.getElementById("prev-section").style.display="block";
+    document.getElementById("prev-body").innerHTML=`<button class="analbtn" onclick="analyzePhoto()">🔍 Analyser ce repas</button>`;
+  };
+  rdr.readAsDataURL(f);
+}
+
+async function analyzePhoto(){
+  if(!calB64)return;
+  document.getElementById("prev-body").innerHTML=`<div class="thinking"><div class="dots"><span></span><span></span><span></span></div><span>Analyse en cours...</span></div>`;
+  try{
+    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",headers:groqHeaders(),
+      body:JSON.stringify({
+        model:"meta-llama/llama-4-scout-17b-16e-instruct",max_tokens:500,
+        messages:[{role:"user",content:[
+          {type:"image_url",image_url:{url:`data:${calMtype};base64,${calB64}`}},
+          {type:"text",text:`Analyse ce repas. Réponds UNIQUEMENT en JSON valide sans backticks:\n{"dish":"nom du plat en français","calories":000,"protein":00,"carbs":00,"fat":00,"confidence":"élevée|moyenne|faible","note":"conseil court"}\nSois réaliste. Additionne tout.`}
+        ]}]
+      })
+    });
+    const data=await res.json();
+    const txt=data.choices?.[0]?.message?.content||"{}";
+    calResult=JSON.parse(txt.replace(/```json|```/g,"").trim());
+  }catch{
+    calResult={dish:"Erreur",calories:0,protein:0,carbs:0,fat:0,note:"Réessaie avec une photo plus nette."};
+  }
+  document.getElementById("prev-body").innerHTML=`
+    <div class="resbox">
+      <div class="resdish">🍽️ ${calResult.dish}</div>
+      <div class="resmacros">
+        <div class="resm"><div class="resmv" style="color:#F0A500">${calResult.calories}</div><div class="resml">KCAL</div></div>
+        <div class="resm"><div class="resmv" style="color:#E8415A">${calResult.protein}g</div><div class="resml">PROT.</div></div>
+        <div class="resm"><div class="resmv" style="color:#27C96A">${calResult.carbs}g</div><div class="resml">GLUC.</div></div>
+        <div class="resm"><div class="resmv" style="color:#3B9EFF">${calResult.fat}g</div><div class="resml">LIP.</div></div>
+      </div>
+      ${calResult.note?`<div class="resnote">💬 ${calResult.note}</div>`:""}
+    </div>
+    <button class="addbtn" onclick="addMeal()">+ Ajouter au journal</button>`;
+}
+
+function addMeal(){
+  if(!calResult)return;
+  const t=new Date().toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"});
+  meals.push({...calResult,time:t,id:Date.now()});
+  saveCal();updateCalTotals();
+  calPreview=null;calB64=null;calResult=null;
+  document.getElementById("prev-section").style.display="none";
+  document.getElementById("file-input").value="";
+}
+
+// ── COACH ─────────────────────────────────────────────────────────
+function coachCtx(){
+  const s=todaySess;
+  const done=s?s.exercises.filter(e=>checked[e.id]):[];
+  const wlog=s?s.exercises.filter(e=>weights[e.id]).map(e=>`${e.name}: ${weights[e.id]}kg`).join(", "):"";
+  const fm={"😴":"très fatigué","😕":"pas terrible","😊":"bien","🔥":"super","💪":"au max"};
+  return `[Séance: ${s?s.label+" ("+s.subtitle+")":"REPOS"} | Faits: ${done.length}/${s?.exercises?.length||0} | Charges: ${wlog||"non renseignées"} | Ressenti: ${feeling?fm[feeling]:"non renseigné"} | Nutrition: ${Object.values(nutriDone).filter(Boolean).length}/4]`;
+}
+
+function renderCoachMsgs(){
+  const msgsEl=document.getElementById("msgs");
+  msgsEl.innerHTML=coachMsgs.map(m=>`<div class="msg ${m.role==="user"?"u":"a"}">
+    <div class="bub">${m.content}</div>
+    ${m.time?`<div class="mt">${m.time}</div>`:""}
+  </div>`).join("");
+  if(coachLoading){
+    msgsEl.innerHTML+=`<div class="msg a"><div class="bub" style="padding:10px 13px"><div class="dots"><span></span><span></span><span></span></div></div></div>`;
+  }
+  document.getElementById("coach-end").scrollIntoView({behavior:"smooth"});
+  const intro=document.getElementById("coach-intro");
+  if(intro) intro.style.display=coachMsgs.length?"none":"block";
+}
+
+async function sendCoach(txt){
+  const inp=document.getElementById("coach-inp");
+  const msg=(txt||inp.value).trim();
+  if(!msg||coachLoading)return;
+  const t=new Date().toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"});
+  coachMsgs.push({role:"user",content:msg,time:t});
+  inp.value="";
+  document.getElementById("send-btn").disabled=true;
+  coachLoading=true;
+  renderCoachMsgs();
+  try{
+    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",headers:groqHeaders(),
+      body:JSON.stringify({
+        model:"llama-3.3-70b-versatile",max_tokens:1000,
+        messages:[
+          {role:"system",content:COACH_SYS},
+          {role:"user",content:coachCtx()},
+          {role:"assistant",content:"Compris, je prends en compte ton contexte."},
+          ...coachMsgs.map(m=>({role:m.role,content:m.content}))
+        ]
+      })
+    });
+    if(!res.ok)throw new Error();
+    const data=await res.json();
+    const reply=data.choices?.[0]?.message?.content||"Erreur.";
+    const nt=new Date().toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"});
+    coachMsgs.push({role:"assistant",content:reply,time:nt});
+    saveChat();
+  }catch{
+    coachMsgs.push({role:"assistant",content:"Erreur de connexion. Vérifie ta connexion internet et réessaie.",time:""});
+  }
+  coachLoading=false;
+  renderCoachMsgs();
+}
+
+function initCoach(){
+  const inp=document.getElementById("coach-inp");
+  inp.addEventListener("input",()=>{
+    document.getElementById("send-btn").disabled=!inp.value.trim();
+  });
+  const qp=todaySess
+    ?["Comment était ma séance ?","Analyse mes charges 📊","Je suis fatigué, je continue ?","Conseils progression ?"]
+    :["Que faire aujourd'hui ?","Nutrition jour de repos ?","Bien récupérer ?","Prochain programme ?"];
+  document.getElementById("quick-prompts").innerHTML=qp.map(q=>`<button class="qb" onclick="sendCoach('${q.replace(/'/g,"&#39;")}')">${q}</button>`).join("");
+  renderCoachMsgs();
+}
+
+// ── WEEK ──────────────────────────────────────────────────────────
+function renderWeek(){
+  const pg=document.getElementById("week-page");
+  const shortDay=dayName.slice(0,3);
+  let html=`<div style="display:flex;align-items:center;justify-content:space-between">
+    <div class="sec">Lun · Mer · Sam</div>
+    <div class="tgchip">🔧 Technogym Pure Strength</div>
+  </div>`;
+  WEEK.forEach(({day,sk})=>{
+    const s=sk?SESSIONS[sk]:null;
+    const isToday=day===shortDay;
+    html+=`<div class="wcard${isToday?" today":""}">
+      <div class="wico" style="background:${s?s.bg:"var(--c2)"};border:1px solid ${s?s.color+"44":"var(--bdr)"}">
+        ${s?s.emoji:"😴"}
+      </div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:${isToday?"var(--red)":"var(--txt)"}">${day}${isToday?`<span class="tbdg">TODAY</span>`:""}</div>
+        <div style="font-size:10px;color:var(--dim);margin-top:2px">${s?`${s.label} — ${s.subtitle}`:"Repos"}</div>
+      </div>
+      ${s?`<span style="font-family:var(--fd);font-size:13px;color:${s.color};font-weight:800;letter-spacing:1px">${s.label}</span>`:""}
+    </div>`;
+  });
+  html+=`<div class="sec" style="margin-top:4px">Machines Technogym par séance</div>`;
+  Object.values(SESSIONS).forEach(s=>{
+    html+=`<div class="rule" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:18px">${s.emoji}</span>
+        <span style="font-family:var(--fd);font-size:15px;color:${s.color};font-weight:800;letter-spacing:1px">${s.label}</span>
+        <span style="font-size:10px;color:var(--dim)">${s.day}</span>
+      </div>
+      <div style="font-size:10px;color:var(--dim);line-height:1.6">${s.exercises.filter(e=>e.tip).map(e=>e.name).join(" · ")}</div>
+    </div>`;
+  });
+  html+=`<div class="sec" style="margin-top:4px">Règles d'or</div>`;
+  [["🥤","2 shakers whey/jour","Matin + post-séance = 60g garantis"],["⚗️","Créatine 5g/jour","Dans le shaker du matin. Tous les jours."],["📸","Scanner chaque repas","Onglet Calories → photo → IA"],["😴","7h30 de sommeil mini","Le muscle se construit la nuit"]].forEach(([ic,t,s])=>{
+    html+=`<div class="rule"><span style="font-size:18px">${ic}</span><div><div style="font-size:13px;font-weight:600">${t}</div><div style="font-size:10px;color:var(--dim);margin-top:2px">${s}</div></div></div>`;
+  });
+  html+=`<div class="sec" style="margin-top:4px">📱 Installer sur iPhone</div>
+  <div class="ioscard">
+    <div class="iostitle">AJOUTER À L'ÉCRAN D'ACCUEIL</div>
+    ${[["1","Ouvre dans <b>Safari</b> (pas Chrome)"],["2","Bouton <b>Partager ↑</b> en bas"],["3","<b>« Sur l'écran d'accueil »</b>"],["4","<b>Ajouter</b> → installé ! 🎉"]].map(([n,t])=>`<div class="iosstep"><div class="iosnum">${n}</div><div class="iostxt">${t}</div></div>`).join("")}
+  </div>`;
+  pg.innerHTML=html;
+}
+
+// ── TABS ──────────────────────────────────────────────────────────
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach((b,i)=>{
+    const names=["today","cal","coach","week"];
+    b.classList.toggle("on",names[i]===name);
+  });
+  ["today","cal","coach","week"].forEach(t=>{
+    document.getElementById(`tab-${t}`).classList.toggle("active",t===name);
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded",()=>{
+  loadState();
+  document.getElementById("hdate").innerHTML=`${dayName} · ${dateLabel} · <span style="color:var(--pur)">Technogym</span>`;
+  renderToday();
+  updateCalTotals();
+  initCoach();
+  renderWeek();
+  updateKeyChip();
+  if(!getApiKey()) showApiOverlay();
+  else document.getElementById("api-overlay").classList.add("hidden");
+});
+</script>
+</body>
+</html>
